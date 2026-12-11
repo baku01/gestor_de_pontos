@@ -5,12 +5,18 @@
 PWA mobile-first (React + Vite) para registrar horários de trabalho e gerar o **espelho de ponto em PDF**.
 
 - **Primeiro acesso:** a pessoa informa o nome, que fica salvo no aparelho e vai no cabeçalho do PDF (dá para mudar depois em **Editar nome**).
-- **Registro diário:** Entrada 1, Saída 1 (almoço), Entrada 2 (retorno) e Saída 2. No dia de hoje há o atalho **Agora**.
+- **Registro diário:** Entrada 1, Saída 1 (almoço), Entrada 2 (retorno) e Saída 2, com **seletor de horário próprio**
+  (rodas de hora e minuto, botões Agora/Limpar/Cancelar/Definir). Ele substitui o relógio nativo do Android, que em
+  alguns aparelhos (fonte/tela ampliada) aparecia cortado. No dia de hoje há o atalho **Agora**.
 - **Cálculo automático** das horas de cada dia e do total do mês. Só entram no total os períodos completos e válidos
   (saída depois da entrada; o 2º período começa depois do fim do 1º). Dias incompletos aparecem marcados.
 - **PDF** (A4) com nome, período, tabela diária (fins de semana destacados), total de horas e campo para assinatura e data.
+  Ao tocar em **Gerar PDF** abre a janela **PDF pronto** com **Compartilhar** (WhatsApp, e-mail, Drive… quando o aparelho
+  permite) e **Baixar PDF**.
 - **100% offline**, inclusive o PDF. Instalável na tela inicial (manifest + service worker).
-- Layout responsivo: celular (lista), tablet (2 colunas) e desktop (resumo fixo à esquerda + grade de dias). Tema claro/escuro automático.
+- Layout responsivo: celular (lista), tablet (2 colunas) e desktop (resumo fixo à esquerda + grade de dias), de 280 px
+  a telas grandes, em pé ou deitado. Respeita **notch**, câmera furada e barra de gestos (`viewport-fit=cover` +
+  `env(safe-area-inset-*)`, centralizados em `--safe-*` no `styles.css`). Tema claro/escuro automático.
 
 ## Dados: sempre locais, nunca apagados
 

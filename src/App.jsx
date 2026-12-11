@@ -6,8 +6,9 @@ import { Icon } from './components/Icon.jsx';
 import { MonthNav } from './components/MonthNav.jsx';
 import { NameDialog } from './components/NameDialog.jsx';
 import { Onboarding } from './components/Onboarding.jsx';
+import { PdfReadyDialog } from './components/PdfReadyDialog.jsx';
 import { ToastRegion, useToast } from './components/Toast.jsx';
-import { currentMonth, daysOfMonth, sameMonth, todayISO } from './lib/date.js';
+import { currentMonth, daysOfMonth, monthLabel, sameMonth, todayISO } from './lib/date.js';
 import { requestPersistentStorage, usePersistentStore } from './lib/store.js';
 import { analyzeDay, formatHoursLong, isEmptyEntry } from './lib/time.js';
 import { consumeUpdatedFlag, startUpdates } from './lib/update.js';
@@ -45,6 +46,7 @@ export default function App() {
   const [editingDay, setEditingDay] = useState(null);
   const [nameOpen, setNameOpen] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdf, setPdf] = useState(null); // PDF gerado aguardando: compartilhar ou baixar
 
   // Atualização automática: versão nova é baixada e aplicada sozinha (ver src/lib/update.js).
   useEffect(() => startUpdates(), []);
@@ -94,22 +96,32 @@ export default function App() {
     });
   };
 
+  // Gera o PDF no aparelho (offline) e abre a janela "Compartilhar / Baixar".
   const generatePdf = async () => {
     if (pdfBusy) return;
     setPdfBusy(true);
     try {
-      const { createTimesheetPdf, downloadBlob, pdfFileName } = await import('./lib/pdf.js');
+      const { createTimesheetPdf, pdfFileName } = await import('./lib/pdf.js');
       const blob = createTimesheetPdf({ name: state.name, period, entries: state.entries });
-      downloadBlob(blob, pdfFileName(state.name, period));
-      showToast(summary.pending
-        ? `PDF gerado. Atenção: ${summary.pending} dia(s) com horários incompletos não entram no total.`
-        : 'PDF gerado com sucesso.');
+      setPdf({
+        blob,
+        filename: pdfFileName(state.name, period),
+        title: `Espelho de ponto de ${monthLabel(period)}`,
+        pending: summary.pending,
+      });
     } catch (error) {
       console.error(error);
       showToast('Não foi possível gerar o PDF. Tente novamente.');
     } finally {
       setPdfBusy(false);
     }
+  };
+
+  const downloadPdf = async () => {
+    const { downloadBlob } = await import('./lib/pdf.js');
+    downloadBlob(pdf.blob, pdf.filename);
+    setPdf(null);
+    showToast('PDF baixado.');
   };
 
   if (!ready) return <div className="boot" aria-busy="true" />;
@@ -191,6 +203,12 @@ export default function App() {
         currentName={state.name}
         onSave={(name) => { dispatch({ type: 'setName', name }); setNameOpen(false); showToast('Nome atualizado.'); }}
         onClose={() => setNameOpen(false)}
+      />
+      <PdfReadyDialog
+        pdf={pdf}
+        onDownload={downloadPdf}
+        onClose={() => setPdf(null)}
+        onError={() => showToast('Não foi possível compartilhar. Tente baixar o PDF.')}
       />
       <ToastRegion toast={toast} onHide={hideToast} />
     </div>
