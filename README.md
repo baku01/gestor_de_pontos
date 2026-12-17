@@ -4,6 +4,10 @@
 
 PWA mobile-first (React + Vite) para registrar horários de trabalho e gerar o **espelho de ponto em PDF**.
 
+- **Só funciona instalado.** Aberto como site no navegador, mostra apenas a tela **Instale o app para usar**: o botão
+  **Instalar app** (Android/Chrome/Edge) ou o passo a passo (iPhone: Compartilhar → Adicionar à Tela de Início). Nessa tela
+  o app não lê nem grava nada, então nada do que for digitado fica salvo no navegador (`src/lib/install.js`,
+  `src/components/InstallGate.jsx`). No desenvolvimento, `http://localhost:5173/gestor_de_pontos/?app` abre o app no navegador.
 - **Primeiro acesso:** a pessoa informa o nome, que fica salvo no aparelho e vai no cabeçalho do PDF (dá para mudar depois em **Editar nome**).
 - **Registro diário:** Entrada 1, Saída 1 (almoço), Entrada 2 (retorno) e Saída 2, com **seletor de horário próprio**
   (rodas de hora e minuto, botões Agora/Limpar/Cancelar/Definir). Ele substitui o relógio nativo do Android, que em
@@ -20,7 +24,8 @@ PWA mobile-first (React + Vite) para registrar horários de trabalho e gerar o *
 
 ## Dados: sempre locais, nunca apagados
 
-- Tudo fica **somente no aparelho**: nada é enviado à internet, não há login nem servidor.
+- Tudo fica **somente no aparelho, dentro do app instalado**: nada é enviado à internet, não há login nem servidor, e o
+  site aberto no navegador não grava nada.
 - Cada alteração é salva na hora em **dois lugares locais**: `localStorage` (chave `gestor-de-pontos:v1`) e uma cópia
   de segurança no **IndexedDB** (banco `gestor-de-pontos`). Se o `localStorage` for perdido, o app recupera do IndexedDB ao abrir.
 - O app pede ao navegador **armazenamento persistente** (`navigator.storage.persist()`), para os dados não serem
@@ -49,7 +54,7 @@ Código: `sw-template.js`, `vite.config.js` (plugin que gera o `sw.js`) e `src/l
 
 ```bash
 npm install
-npm run dev       # http://localhost:5173/gestor_de_pontos/
+npm run dev       # http://localhost:5173/gestor_de_pontos/?app (sem ?app mostra a tela de instalação)
 npm test          # testes do cálculo de horas, datas e dados salvos
 npm run build     # gera dist/ (com sw.js)
 npm run preview   # testa o build localmente, com service worker: http://localhost:4173/gestor_de_pontos/
@@ -86,8 +91,9 @@ src/
   lib/date.js              calendário, nomes de meses e dias
   lib/store.js             estado + gravação local (localStorage + cópia no IndexedDB)
   lib/backup.js            acesso ao IndexedDB
+  lib/install.js           detecta se está instalado e guarda o pedido de instalação do navegador
   lib/update.js            registro do service worker e atualização automática
   lib/pdf.js               geração do PDF (jsPDF, carregado sob demanda e disponível offline)
-  components/              Onboarding, MonthNav, DayList, DayEditor, NameDialog, AppFooter, Dialog, Toast
+  components/              InstallGate, Onboarding, MonthNav, DayList, DayEditor, NameDialog, AppFooter, Dialog, Toast
 scripts/render-icons.mjs   gera os ícones
 ```

@@ -239,6 +239,11 @@ button:disabled { cursor: not-allowed; }
 .onboarding__form .btn { margin-top: var(--space-2); }
 .onboarding__privacy { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: var(--space-5); color: var(--muted); font-size: .88rem; text-align: center; }
 .onboarding__privacy .icon { color: var(--brand); }
+.install-gate__cta { margin-top: var(--space-6); }
+.install-gate__steps { display: grid; gap: var(--space-3); margin-top: var(--space-6); padding-left: 1.4em; font-size: 1rem; }
+.install-gate__steps li::marker { color: var(--brand); font-weight: 700; }
+.install-gate__hint { margin-top: var(--space-4); color: var(--muted); font-size: .92rem; }
+.install-gate__hint:empty { display: none; }
 
 /* =========================================================================
    Layout principal
