@@ -58,12 +58,32 @@ export function subscribeInstall(listener) {
   return () => listeners.delete(listener);
 }
 
-/** Abre a janela de instalação do navegador. @returns 'accepted' | 'dismissed' | 'unavailable' */
+/** Espera o navegador liberar a instalação direta (até `ms`). */
+export function waitForPrompt(ms = 3000) {
+  if (deferredPrompt) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const done = (ok) => { clearTimeout(timer); listeners.delete(check); resolve(ok); };
+    const check = () => { if (deferredPrompt) done(true); };
+    const timer = setTimeout(() => done(Boolean(deferredPrompt)), ms);
+    listeners.add(check);
+  });
+}
+
+/**
+ * Abre a janela de instalação do navegador.
+ * @returns 'accepted' | 'dismissed' | 'retry' (o navegador recusou abrir; tocar de novo funciona) | 'unavailable'
+ */
 export async function promptInstall() {
   const event = deferredPrompt;
   if (!event) return 'unavailable';
+  try {
+    await event.prompt();
+  } catch {
+    // Ex.: o toque "expirou" enquanto esperávamos o navegador. O evento continua válido para o próximo toque.
+    notify();
+    return 'retry';
+  }
   deferredPrompt = null;
-  event.prompt();
   const choice = await event.userChoice.catch(() => null);
   if (choice?.outcome === 'accepted') installed = true;
   notify();

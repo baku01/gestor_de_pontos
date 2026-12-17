@@ -23,14 +23,14 @@
   "screenshots": [
     {
       "src": "screenshots/celular.png",
-      "sizes": "780x1688",
+      "sizes": "750x1624",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Dias do mês e horas trabalhadas no celular"
     },
     {
       "src": "screenshots/desktop.png",
-      "sizes": "1440x900",
+      "sizes": "1366x900",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Resumo do mês e dias no computador"

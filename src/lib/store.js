@@ -8,7 +8,7 @@ import { cleanEntry, isEmptyEntry } from './time.js';
  * Atualizações do app trocam apenas os arquivos do cache do service worker;
  * esta chave nunca é apagada por elas.
  *
- * { version: 1, name: "Pedro", entries: { "2026-12-01": { e1, s1, e2, s2 } } }
+ * { version: 1, name: "Maria", entries: { "2026-12-01": { e1, s1, e2, s2 } } }
  */
 export const STORAGE_KEY = 'gestor-de-pontos:v1';
 export const NAME_MAX = 80;
